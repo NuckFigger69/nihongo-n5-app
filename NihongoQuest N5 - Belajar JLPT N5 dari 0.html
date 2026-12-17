@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NihongoQuest N5 — Belajar JLPT N5 dari 0</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+            jp: ['Noto Sans JP', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0d120f;
+      color: #f3f4f6;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d120f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #253029;
+      border-radius: 9999px;
+    }
+
+    /* Furigana / Ruby styling */
+    ruby {
+      ruby-align: center;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+    rt {
+      font-size: 0.54em;
+      color: #86efac;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: opacity 0.2s ease;
+    }
+    .hide-furigana rt {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatAvatar {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    .animate-avatar {
+      animation: floatAvatar 2.1s ease-in-out infinite;
+    }
+    .animate-slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .btn-push {
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-push:active {
+      transform: scale(0.97);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 3D Stepping Stone Nodes */
+    .stone-active {
+      box-shadow: 0 6px 0 #15803d, 0 12px 22px rgba(34, 197, 94, 0.25);
+    }
+    .stone-active:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #15803d, 0 5px 10px rgba(34, 197, 94, 0.2);
+    }
+    .stone-done {
+      box-shadow: 0 5px 0 #14532d, 0 8px 16px rgba(0, 0, 0, 0.45);
+    }
+    .stone-done:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #14532d;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0d120f] text-gray-100 selection:bg-emerald-600 selection:text-white">
+
+  <!-- Main App Container -->
+  <div id="app" class="w-full max-w-md sm:max-w-xl mx-auto min-h-screen flex flex-col bg-[#111714] sm:border-x sm:border-[#1f2923] shadow-2xl relative">
+    <!-- Rendered dynamically -->
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#19221d] border border-emerald-500/50 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 max-w-[90vw]">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg">Pesan</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ORDERED JLPT N5 CURRICULUM DATABASE (BASIC -> ADVANCED, UP TO 39 NODES)
+    // =========================================================================
+
+    const N5_VOCAB_POOL = [
+      // Chapter 1: Kana, Salam & Kalimat Dasar (AはBです)
+      { id: 'c1_1', ch: 1, type: 'Salam & Dasar', jp: 'おはようございます', hira: 'おはようございます', meaning: 'selamat pagi (sopan)', exampleJp: '先生、おはようございます。', exampleMean: 'Selamat pagi, Pak/Bu Guru. (Good morning, Teacher.)', distractorIds: ['c1_2', 'c1_3', 'c1_4'] },
+      { id: 'c1_2', ch: 1, type: 'Salam & Dasar', jp: 'こんにちは', hira: 'こんにちは', meaning: 'halo / selamat siang', exampleJp: 'こんにちは。はじめまして。', exampleMean: 'Halo. Senang berkenalan dengan Anda. (Hello. Nice to meet you.)', distractorIds: ['c1_1', 'c1_3', 'c1_5'] },
+      { id: 'c1_3', ch: 1, type: 'Salam & Dasar', jp: 'こんばんは', hira: 'こんばんは', meaning: 'selamat malam', exampleJp: 'みなさん、こんばんは。', exampleMean: 'Selamat malam semuanya. (Good evening, everyone.)', distractorIds: ['c1_1', 'c1_2', 'c1_4'] },
+      { id: 'c1_4', ch: 1, type: 'Kosakata Dasar', jp: '学生', hira: 'がくせい', meaning: 'siswa / mahasiswa', exampleJp: 'わたしは学生です。', exampleMean: 'Saya adalah mahasiswa/siswa. (I am a student.)', distractorIds: ['c1_5', 'c1_6', 'c1_1'] },
+      { id: 'c1_5', ch: 1, type: 'Kosakata Dasar', jp: '先生', hira: 'せんせい', meaning: 'guru / pengajar', exampleJp: 'たなかさんは先生ではありません。', exampleMean: 'Tanaka bukan guru. (Mr./Ms. Tanaka is not a teacher.)', distractorIds: ['c1_4', 'c1_6', 'c1_2'] },
+      { id: 'c1_6', ch: 1, type: 'Kosakata Dasar', jp: 'わたし', hira: 'わたし', meaning: 'saya / aku', exampleJp: 'わたしはインドネシア人です。', exampleMean: 'Saya orang Indonesia. (I am Indonesian.)', distractorIds: ['c1_4', 'c1_5', 'c1_3'] },
+
+      // Chapter 2: Kata Tunjuk (これ・それ・あれ / この・その・あの) & Benda
+      { id: 'c2_1', ch: 2, type: 'Kata Tunjuk', jp: 'これ', hira: 'これ', meaning: 'ini (benda dekat pembicara)', exampleJp: 'これはわたしの本です。', exampleMean: 'Ini adalah buku saya. (This is my book.)', distractorIds: ['c2_2', 'c2_3', 'c2_4'] },
+      { id: 'c2_2', ch: 2, type: 'Kata Tunjuk', jp: 'それ', hira: 'それ', meaning: 'itu (benda dekat lawan bicara)', exampleJp: 'それはなんですか。', exampleMean: 'Apa itu? (What is that?)', distractorIds: ['c2_1', 'c2_3', 'c2_5'] },
+      { id: 'c2_3', ch: 2, type: 'Kata Tunjuk', jp: 'あれ', hira: 'あれ', meaning: 'itu (benda jauh dari keduanya)', exampleJp: 'あれは銀行です。', exampleMean: 'Itu (di sana) adalah bank. (That over there is a bank.)', distractorIds: ['c2_1', 'c2_2', 'c2_6'] },
+      { id: 'c2_4', ch: 2, type: 'Benda', jp: '本', hira: 'ほん', meaning: 'buku', exampleJp: 'この本はおもしろいです。', exampleMean: 'Buku ini menarik. (This book is interesting.)', distractorIds: ['c2_5', 'c2_6', 'c2_1'] },
+      { id: 'c2_5', ch: 2, type: 'Benda', jp: 'かばん', hira: 'かばん', meaning: 'tas', exampleJp: 'そのかばんはだれのですか。', exampleMean: 'Tas itu milik siapa? (Whose bag is that?)', distractorIds: ['c2_4', 'c2_6', 'c2_2'] },
+      { id: 'c2_6', ch: 2, type: 'Benda', jp: '時計', hira: 'とけい', meaning: 'jam (tangan / dinding)', exampleJp: 'あのかべに時計があります。', exampleMean: 'Di dinding itu ada jam. (There is a clock on that wall.)', distractorIds: ['c2_4', 'c2_5', 'c2_3'] },
+
+      // Chapter 3: Angka, Jam, Hari, Bulan & Tanggal
+      { id: 'c3_1', ch: 3, type: 'Waktu & Angka', jp: '今', hira: 'いま', meaning: 'sekarang', exampleJp: 'いま何時ですか。', exampleMean: 'Sekarang jam berapa? (What time is it now?)', distractorIds: ['c3_2', 'c3_3', 'c3_4'] },
+      { id: 'c3_2', ch: 3, type: 'Waktu & Angka', jp: '毎日', hira: 'まいにち', meaning: 'setiap hari', exampleJp: 'まいにち日本語を勉強します。', exampleMean: 'Setiap hari belajar bahasa Jepang. (Study Japanese every day.)', distractorIds: ['c3_1', 'c3_3', 'c3_5'] },
+      { id: 'c3_3', ch: 3, type: 'Waktu & Angka', jp: '今日', hira: 'きょう', meaning: 'hari ini', exampleJp: 'きょうは水曜日です。', exampleMean: 'Hari ini hari Rabu. (Today is Wednesday.)', distractorIds: ['c3_4', 'c3_5', 'c3_1'] },
+      { id: 'c3_4', ch: 3, type: 'Waktu & Angka', jp: '明日', hira: 'あした', meaning: 'besok', exampleJp: 'あしたは休みです。', exampleMean: 'Besok libur. (Tomorrow is a day off.)', distractorIds: ['c3_3', 'c3_5', 'c3_6'] },
+      { id: 'c3_5', ch: 3, type: 'Waktu & Angka', jp: '昨日', hira: 'きのう', meaning: 'kemarin', exampleJp: 'きのうは忙しかったです。', exampleMean: 'Kemarin sibuk. (Yesterday was busy.)', distractorIds: ['c3_3', 'c3_4', 'c3_6'] },
+      { id: 'c3_6', ch: 3, type: 'Waktu & Angka', jp: '時間', hira: 'じかん', meaning: 'waktu / jam durasi', exampleJp: '一時間待ちました。', exampleMean: 'Menunggu selama satu jam. (Waited for one hour.)', distractorIds: ['c3_1', 'c3_2', 'c3_4'] },
+
+      // Chapter 4 (39 Nodes): Kata Kerja Dasar (ます/ません/ました/ませんでした) & Partikel Utama (を・に・へ・で)
+      { id: 'c4_1', ch: 4, type: 'Kata Kerja (Verb)', jp: '起きます', hira: 'おきます', meaning: 'bangun tidur', exampleJp: '毎朝六時に起きます。', exampleMean: 'Setiap pagi bangun jam 6. (Wake up at 6 every morning.)', distractorIds: ['c4_2', 'c4_3', 'c4_4'] },
+      { id: 'c4_2', ch: 4, type: 'Kata Kerja (Verb)', jp: '寝ます', hira: 'ねます', meaning: 'tidur', exampleJp: '夜十一時に寝ます。', exampleMean: 'Tidur jam 11 malam. (Go to sleep at 11 PM.)', distractorIds: ['c4_1', 'c4_3', 'c4_5'] },
+      { id: 'c4_3', ch: 4, type: 'Kata Kerja (Verb)', jp: '食べます', hira: 'たべます', meaning: 'makan', exampleJp: '朝ごはんを食べます。', exampleMean: 'Makan sarapan pagi. (Eat breakfast.)', distractorIds: ['c4_4', 'c4_5', 'c4_1'] },
+      { id: 'c4_4', ch: 4, type: 'Kata Kerja (Verb)', jp: '飲みます', hira: 'のみます', meaning: 'minum', exampleJp: '冷たい水を飲みます。', exampleMean: 'Minum air dingin. (Drink cold water.)', distractorIds: ['c4_3', 'c4_5', 'c4_6'] },
+      { id: 'c4_5', ch: 4, type: 'Kata Kerja (Verb)', jp: '行きます', hira: 'いきます', meaning: 'pergi', exampleJp: '電車で学校へ行きます。', exampleMean: 'Pergi ke sekolah naik kereta. (Go to school by train.)', distractorIds: ['c4_6', 'c4_7', 'c4_3'] },
+      { id: 'c4_6', ch: 4, type: 'Kata Kerja (Verb)', jp: '来ます', hira: 'きます', meaning: 'datang', exampleJp: '友達がうちへ来ます。', exampleMean: 'Teman datang ke rumah. (A friend comes to the house.)', distractorIds: ['c4_5', 'c4_7', 'c4_8'] },
+      { id: 'c4_7', ch: 4, type: 'Kata Kerja (Verb)', jp: '帰ります', hira: 'かえります', meaning: 'pulang', exampleJp: '五時にうちへ帰ります。', exampleMean: 'Pulang ke rumah jam 5. (Go home at 5.)', distractorIds: ['c4_5', 'c4_6', 'c4_8'] },
+      { id: 'c4_8', ch: 4, type: 'Kata Kerja (Verb)', jp: '読みます', hira: 'よみます', meaning: 'membaca', exampleJp: '図書館で本を読みます。', exampleMean: 'Membaca buku di perpustakaan. (Read a book at the library.)', distractorIds: ['c4_9', 'c4_10', 'c4_7'] },
+      { id: 'c4_9', ch: 4, type: 'Kata Kerja (Verb)', jp: '書きます', hira: 'かきます', meaning: 'menulis', exampleJp: 'ノートに漢字を書きます。', exampleMean: 'Menulis kanji di buku catatan. (Write kanji in a notebook.)', distractorIds: ['c4_8', 'c4_10', 'c4_11'] },
+      { id: 'c4_10', ch: 4, type: 'Kata Kerja (Verb)', jp: '聞きます', hira: 'ききます', meaning: 'mendengar / bertanya', exampleJp: '先生に質問を聞きます。', exampleMean: 'Bertanya kepada guru. (Ask/listen to the teacher.)', distractorIds: ['c4_8', 'c4_9', 'c4_11'] },
+      { id: 'c4_11', ch: 4, type: 'Kata Kerja (Verb)', jp: '見ます', hira: 'みます', meaning: 'melihat / menonton', exampleJp: '夜テレビを見ます。', exampleMean: 'Malam hari menonton TV. (Watch TV at night.)', distractorIds: ['c4_12', 'c4_10', 'c4_9'] },
+      { id: 'c4_12', ch: 4, type: 'Kata Kerja (Verb)', jp: '買います', hira: 'かいます', meaning: 'membeli', exampleJp: 'スーパーで野菜を買います。', exampleMean: 'Membeli sayuran di supermarket. (Buy vegetables at the supermarket.)', distractorIds: ['c4_11', 'c4_3', 'c4_4'] },
+
+      // Chapter 5: Tempat, Arah (うえ・した・なか・そと) & Keberadaan (あります・います)
+      { id: 'c5_1', ch: 5, type: 'Arah & Tempat', jp: '上', hira: 'うえ', meaning: 'atas', exampleJp: '机の上に本があります。', exampleMean: 'Di atas meja ada buku. (There is a book on the desk.)', distractorIds: ['c5_2', 'c5_3', 'c5_4'] },
+      { id: 'c5_2', ch: 5, type: 'Arah & Tempat', jp: '下', hira: 'した', meaning: 'bawah', exampleJp: 'いすの下にねこがいます。', exampleMean: 'Di bawah kursi ada kucing. (There is a cat under the chair.)', distractorIds: ['c5_1', 'c5_3', 'c5_4'] },
+      { id: 'c5_3', ch: 5, type: 'Arah & Tempat', jp: '中', hira: 'なか', meaning: 'dalam', exampleJp: 'かばんの中にペンがあります。', exampleMean: 'Di dalam tas ada pulpen. (There is a pen inside the bag.)', distractorIds: ['c5_4', 'c5_1', 'c5_2'] },
+      { id: 'c5_4', ch: 5, type: 'Arah & Tempat', jp: '外', hira: 'そと', meaning: 'luar', exampleJp: '外で友だちが待っています。', exampleMean: 'Teman sedang menunggu di luar. (A friend is waiting outside.)', distractorIds: ['c5_3', 'c5_1', 'c5_2'] },
+      { id: 'c5_5', ch: 5, type: 'Arah & Tempat', jp: '教室', hira: 'きょうしつ', meaning: 'ruang kelas', exampleJp: '教室にいすがたくさんあります。', exampleMean: 'Di ruang kelas ada banyak kursi. (There are many chairs in the classroom.)', distractorIds: ['c5_6', 'c5_1', 'c5_3'] },
+      { id: 'c5_6', ch: 5, type: 'Arah & Tempat', jp: '駅', hira: 'えき', meaning: 'stasiun', exampleJp: '駅の近くにコンビニがあります。', exampleMean: 'Di dekat stasiun ada minimarket. (There is a convenience store near the station.)', distractorIds: ['c5_5', 'c5_2', 'c5_4'] },
+
+      // Chapter 6: Kata Sifat い & な, Konjugasi & Tingkat (とても・あまり)
+      { id: 'c6_1', ch: 6, type: 'Kata Sifat い', jp: '大きい', hira: 'おおきい', meaning: 'besar', exampleJp: '大きい犬がいます。', exampleMean: 'Ada anjing besar. (There is a big dog.)', distractorIds: ['c6_2', 'c6_3', 'c6_4'] },
+      { id: 'c6_2', ch: 6, type: 'Kata Sifat い', jp: '新しい', hira: 'あたらしい', meaning: 'baru', exampleJp: '新しいくつを買いました。', exampleMean: 'Membeli sepatu baru. (Bought new shoes.)', distractorIds: ['c6_1', 'c6_3', 'c6_5'] },
+      { id: 'c6_3', ch: 6, type: 'Kata Sifat い', jp: 'おいしい', hira: 'おいしい', meaning: 'enak / lezat', exampleJp: 'この料理はとてもおいしいです。', exampleMean: 'Masakan ini sangat enak. (This dish is very delicious.)', distractorIds: ['c6_1', 'c6_2', 'c6_4'] },
+      { id: 'c6_4', ch: 6, type: 'Kata Sifat い', jp: 'あつい', hira: 'あつい', meaning: 'panas (cuaca / benda)', exampleJp: 'きょうはおふろがあついです。', exampleMean: 'Hari ini air mandinya panas. (The bath is hot today.)', distractorIds: ['c6_3', 'c6_1', 'c6_5'] },
+      { id: 'c6_5', ch: 6, type: 'Kata Sifat な', jp: '静か', hira: 'しずか', meaning: 'tenang / sepi', exampleJp: 'としょかんは静かな場所です。', exampleMean: 'Perpustakaan adalah tempat yang tenang. (The library is a quiet place.)', distractorIds: ['c6_6', 'c6_2', 'c6_4'] },
+      { id: 'c6_6', ch: 6, type: 'Kata Sifat な', jp: 'きれい', hira: 'きれい', meaning: 'bersih / indah / cantik', exampleJp: 'このへやはとてもきれいです。', exampleMean: 'Kamar ini sangat bersih/indah. (This room is very clean/pretty.)', distractorIds: ['c6_5', 'c6_3', 'c6_1'] },
+
+      // Chapter 7: Bentuk て, Permintaan (〜てください), Sedang Berlangsung (〜ている) & Ajakan
+      { id: 'c7_1', ch: 7, type: 'Bentuk & Pola', jp: '開けます', hira: 'あけます', meaning: 'membuka', exampleJp: 'まどを開けてください。', exampleMean: 'Tolong buka jendelanya. (Please open the window.)', distractorIds: ['c7_2', 'c7_3', 'c7_4'] },
+      { id: 'c7_2', ch: 7, type: 'Bentuk & Pola', jp: '閉めます', hira: 'しめます', meaning: 'menutup', exampleJp: 'ドアを閉めてください。', exampleMean: 'Tolong tutup pintunya. (Please close the door.)', distractorIds: ['c7_1', 'c7_3', 'c7_5'] },
+      { id: 'c7_3', ch: 7, type: 'Bentuk & Pola', jp: '待ちます', hira: 'まちます', meaning: 'menunggu', exampleJp: 'ここで少し待ってください。', exampleMean: 'Tolong tunggu sebentar di sini. (Please wait here for a moment.)', distractorIds: ['c7_1', 'c7_2', 'c7_4'] },
+      { id: 'c7_4', ch: 7, type: 'Bentuk & Pola', jp: '歩きます', hira: 'あるきます', meaning: 'berjalan kaki', exampleJp: '駅まで歩いて行きます。', exampleMean: 'Pergi berjalan kaki sampai stasiun. (Walk to the station.)', distractorIds: ['c7_3', 'c7_1', 'c7_5'] },
+      { id: 'c7_5', ch: 7, type: 'Bentuk & Pola', jp: '休みます', hira: 'やすみます', meaning: 'beristirahat / libur', exampleJp: 'きょうはゆっくり休みましょう。', exampleMean: 'Hari ini mari beristirahat dengan tenang. (Let’s rest well today.)', distractorIds: ['c7_2', 'c7_4', 'c7_3'] },
+
+      // Chapter 8: Keinginan (〜たい), Pengalaman (〜たことがある), Saran (〜ほうがいい), Perbandingan & Alasan
+      { id: 'c8_1', ch: 8, type: 'Ekspresi N5', jp: '旅行します', hira: 'りょこうします', meaning: 'berwisata / jalan-jalan jauh', exampleJp: '日本へ旅行に行きたいです。', exampleMean: 'Saya ingin pergi berwisata ke Jepang. (I want to travel to Japan.)', distractorIds: ['c8_2', 'c8_3', 'c8_4'] },
+      { id: 'c8_2', ch: 8, type: 'Ekspresi N5', jp: '作ります', hira: 'つくります', meaning: 'membuat / memasak', exampleJp: 'すしを作ったことがあります。', exampleMean: 'Saya pernah membuat sushi. (I have made sushi before.)', distractorIds: ['c8_1', 'c8_3', 'c8_4'] },
+      { id: 'c8_3', ch: 8, type: 'Ekspresi N5', jp: '薬', hira: 'くすり', meaning: 'obat', exampleJp: '早く薬を飲んだほうがいいです。', exampleMean: 'Sebaiknya segera minum obat. (You should take medicine soon.)', distractorIds: ['c8_1', 'c8_2', 'c8_4'] },
+      { id: 'c8_4', ch: 8, type: 'Ekspresi N5', jp: '理由・天気', hira: 'あめ', meaning: 'hujan', exampleJp: 'あめですから、かさを持ちます。', exampleMean: 'Karena hujan, saya membawa payung. (Because it rains, I bring an umbrella.)', distractorIds: ['c8_1', 'c8_2', 'c8_3'] }
+    ];
+
+    const N5_GRAMMAR_POOL = [
+      {
+        id: 'g1', ch: 1,
+        prompt: 'わたし（　）がくせいです。',
+        subPrompt: 'Pilih partikel topik kalimat dasar:',
+        options: ['は', 'を', 'で', 'と'],
+        correctIndex: 0,
+        answerJp: 'わたしは学生です。',
+        answerReading: 'わたしは がくせいです。',
+        meaning: 'Saya adalah siswa/mahasiswa.',
+        exampleJp: 'あなたは先生ですか。',
+        exampleMean: 'Apakah Anda seorang guru?'
+      },
+      {
+        id: 'g2', ch: 2,
+        prompt: '（　）ほんは　わたしの　です。',
+        subPrompt: 'Pilih kata tunjuk yang harus diikuti kata benda (本):',
+        options: ['これ', 'この', 'それ', 'あれ'],
+        correctIndex: 1,
+        answerJp: 'この本はわたしのです。',
+        answerReading: 'この ほんは わたしの です。',
+        meaning: 'Buku ini milik saya.',
+        exampleJp: 'そのかばんはいくらですか。',
+        exampleMean: 'Berapa harga tas itu?'
+      },
+      {
+        id: 'g3', ch: 3,
+        prompt: 'まいあさ　6じ（　）　おきます。',
+        subPrompt: 'Pilih partikel penanda waktu spesifik (jam):',
+        options: ['で', 'を', 'に', 'が'],
+        correctIndex: 2,
+        answerJp: '毎朝6時に起きます。',
+        answerReading: 'まいあさ ろくじに おきます。',
+        meaning: 'Setiap pagi bangun pada jam 6.',
+        exampleJp: '7時に家を出ます。',
+        exampleMean: 'Keluar rumah pada jam 7.'
+      },
+      {
+        id: 'g4', ch: 4,
+        prompt: 'としょかん（　）　ほんを　よみます。',
+        subPrompt: 'Pilih partikel tempat terjadinya aktivitas:',
+        options: ['に', 'で', 'を', 'は'],
+        correctIndex: 1,
+        answerJp: '図書館で本を読みます。',
+        answerReading: 'としょかんで ほんを よみます。',
+        meaning: 'Membaca buku di perpustakaan.',
+        exampleJp: 'レストランで食べます。',
+        exampleMean: 'Makan di restoran.'
+      },
+      {
+        id: 'g5', ch: 5,
+        prompt: 'つくえの　うえに　ほん（　）　あります。',
+        subPrompt: 'Pilih partikel subjek sebelum あります:',
+        options: ['を', 'に', 'が', 'へ'],
+        correctIndex: 2,
+        answerJp: '机の上に本があります。',
+        answerReading: 'つくえの うえに ほんが あります。',
+        meaning: 'Di atas meja ada buku.',
+        exampleJp: 'へやにねこがいます。',
+        exampleMean: 'Di kamar ada kucing.'
+      },
+      {
+        id: 'g6', ch: 6,
+        prompt: 'この　りょうりは　とても　（　）。',
+        subPrompt: 'Pilih bentuk sopan kata sifat い (おいしい):',
+        options: ['おいしいです', 'おいしいだ', 'おいしくないです', 'おいしかった'],
+        correctIndex: 0,
+        answerJp: 'この料理はとてもおいしいです。',
+        answerReading: 'この りょうりは とても おいしいです。',
+        meaning: 'Masakan ini sangat enak.',
+        exampleJp: 'このへやはきれいです。',
+        exampleMean: 'Kamar ini bersih/indah.'
+      },
+      {
+        id: 'g7', ch: 7,
+        prompt: 'まどを　（　）　ください。',
+        subPrompt: 'Pilih bentuk permintaan sopan 〜てください:',
+        options: ['あけます', 'あけて', 'あけた', 'あけない'],
+        correctIndex: 1,
+        answerJp: '窓を開けてください。',
+        answerReading: 'まどを あけて ください。',
+        meaning: 'Tolong buka jendelanya.',
+        exampleJp: 'ここにすわってください。',
+        exampleMean: 'Silakan duduk di sini.'
+      },
+      {
+        id: 'g8', ch: 8,
+        prompt: 'あめ（　）、　かさを　もちます。',
+        subPrompt: 'Pilih penghubung alasan "karena" setelah kata benda/な:',
+        options: ['から', 'ので', 'が', 'も'],
+        correctIndex: 0,
+        answerJp: '雨ですから、かさを持ちます。',
+        answerReading: 'あめですから、かさを もちます。',
+        meaning: 'Karena hujan, saya membawa payung.',
+        exampleJp: '休みですから、出かけます。',
+        exampleMean: 'Karena libur, saya pergi keluar.'
+      }
+    ];
+
+    const N5_READINGS = [
+      {
+        id: 'r_ch1', ch: 1, level: 'N5', topic: 'Perkenalan',
+        titleEn: 'Nice to Meet You', titleJp: 'はじめまして',
+        speechText: 'はじめまして。わたしは りなです。インドネシアから きました。がくせいです。どうぞ よろしく おねがいします。',
+        htmlContent: `<p class="leading-loose">はじめまして。わたしは りなです。<ruby>国<rt>くに</rt></ruby>は インドネシアです。<ruby>学生<rt>がくせい</rt></ruby>です。どうぞ よろしく おねがいします。</p>`,
+        grammarNote: 'Kalimat dasar 「わたしは 〜 です」 digunakan untuk memperkenalkan nama, asal, atau status diri.',
+        translation: 'Salam kenal. Nama saya Rina. Asal negara saya Indonesia. Saya mahasiswa. Mohon bantuannya.',
+        quiz: [
+          {
+            questionJp: 'りなさんは どこから きましたか。',
+            questionSub: 'Dari manakah Rina berasal?',
+            options: ['日本 (Jepang)', 'インドネシア (Indonesia)', '韓国 (Korea)', 'アメリカ (Amerika)'],
+            correctIndex: 1
+          },
+          {
+            questionJp: 'りなさんは なに ですか。',
+            questionSub: 'Apakah status/pekerjaan Rina?',
+            options: ['先生 (Guru)', '学生 (Mahasiswa/Siswa)', '医者 (Dokter)', '店員 (Pegawai toko)'],
+            correctIndex: 1
+          }
+        ]
+      },
+      {
+        id: 'r_ch2', ch: 2, level: 'N5', topic: 'Benda Sekitar',
+        titleEn: 'Whose Bag Is This?', titleJp: 'この かばん',
+        speechText: 'これは だれの かばんですか。それは わたしの かばんです。あれは せんせいの とけいです。',
+        htmlContent: `<p class="leading-loose">これは だれの かばんですか。それは わたしの かばんです。あれは <ruby>先生<rt>せんせい</rt></ruby>の <ruby>時計<rt>とけい</rt></ruby>です。</p>`,
+        grammarNote: '「この／その／あの + Kata Benda」 menunjuk benda secara langsung; 「だれのですか」 berarti "milik siapa?".',
+        translation: 'Tas ini milik siapa? Tas itu milik saya. Jam di sebelah sana milik guru.',
+        quiz: [
+          {
+            questionJp: 'その かばんは だれの ですか。',
+            questionSub: 'Tas itu milik siapa?',
+            options: ['せんせいの (Milik guru)', 'わたしの (Milik saya)', 'ともだちの (Milik teman)', 'だれのでもない (Bukan milik siapa pun)'],
+            correctIndex: 1
+          },
+          {
+            questionJp: 'あれは なに ですか。',
+            questionSub: 'Benda di sebelah sana itu apa?',
+            options: ['本 (Buku)', '時計 (Jam)', 'かばん (Tas)', 'いす (Kursi)'],
+            correctIndex: 1
+          }
+        ]
+      },
+      {
+        id: 'r_ch4', ch: 4, level: 'N5', topic: 'Kata Kerja Harian',
+        titleEn: 'My Morning & Study', titleJp: 'まいにちの べんきょう',
+        speechText: 'わたしは まいにち ろくじに おきます。あさごはんを たべて、としょかんで ほんを よみます。ごご じゅうじに ねます。',
+        htmlContent: `<p class="leading-loose">わたしは <ruby>毎朝<rt>まいあさ</rt></ruby> 6<ruby>時<rt>じ</rt></ruby>に <ruby>起<rt>お</rt></ruby>きます。あさごはんを たべて、<ruby>図書館<rt>としょかん</rt></ruby>で ほんを よみます。よる 10<ruby>時<rt>じ</rt></ruby>に ねます。</p>`,
+        grammarNote: 'Partikel 「に」 dipakai untuk jam tertentu, 「で」 untuk tempat aksi (図書館で), dan 「を」 untuk objek kata kerja (ほんを よみます).',
+        translation: 'Setiap pagi saya bangun jam 6. Makan sarapan, lalu membaca buku di perpustakaan. Tidur jam 10 malam.',
+        quiz: [
+          {
+            questionJp: 'どこで ほんを よみますか。',
+            questionSub: 'Di mana membaca buku?',
+            options: ['駅 (Stasiun)', '図書館 (Perpustakaan)', '銀行 (Bank)', '公園 (Taman)'],
+            correctIndex: 1
+          },
+          {
+            questionJp: 'なんじに ねますか。',
+            questionSub: 'Jam berapa tidur?',
+            options: ['6時 (Jam 6)', '8時 (Jam 8)', '10時 (Jam 10)', '12時 (Jam 12)'],
+            correctIndex: 2
+          }
+        ]
+      }
+    ];
+
+    // Ordered 8 N5 Chapters with exact requested node counts (including 39 nodes in Chapter 4!)
+    const ORDERED_CHAPTERS = [
+      { id: 1, num: 1, badge: 'bg-emerald-600', title: 'Huruf Kana, Salam & Kalimat Dasar', desc: 'Hiragana/Katakana, sapaan & pola AはBです', nodeCount: 15 },
+      { id: 2, num: 2, badge: 'bg-teal-600', title: 'Kata Tunjuk & Benda', desc: 'これ・それ・あれ / この・その・あの & benda', nodeCount: 20 },
+      { id: 3, num: 3, badge: 'bg-cyan-600', title: 'Angka, Jam, Hari, Bulan & Tanggal', desc: 'Waktu, jam, jadwal harian & kalender N5', nodeCount: 26 },
+      { id: 4, num: 4, badge: 'bg-green-600', title: 'Kata Kerja Dasar & Partikel Utama', desc: 'ます/ません/ました/ませんでした & を・に・へ・で (39 Pos)', nodeCount: 39 },
+      { id: 5, num: 5, badge: 'bg-blue-600', title: 'Tempat, Arah & Keberadaan', desc: 'うえ・した・なか・そと & あります・います', nodeCount: 24 },
+      { id: 6, num: 6, badge: 'bg-indigo-600', title: 'Kata Sifat い & な, Konjugasi & Tingkat', desc: 'Perubahan bentuk sifat & keterangan とても・あまり', nodeCount: 28 },
+      { id: 7, num: 7, badge: 'bg-violet-600', title: 'Bentuk て, Permintaan, Progresif & Ajakan', desc: '〜てください, 〜ている & 〜ましょう・〜ませんか', nodeCount: 32 },
+      { id: 8, num: 8, badge: 'bg-amber-600', title: 'Keinginan, Pengalaman, Saran & Alasan', desc: '〜たい, 〜たことがある, 〜ほうがいい, perbandingan & から', nodeCount: 26 }
+    ];
+
+    // Build nodes for any chapter deterministically in ordered progression
+    function buildChapterNodes(chapter) {
+      const chVocab = N5_VOCAB_POOL.filter(v => v.ch === chapter.id);
+      const fallbackVocab = chVocab.length > 0 ? chVocab : N5_VOCAB_POOL;
+      const grammar = N5_GRAMMAR_POOL.find(g => g.ch === chapter.id) || N5_GRAMMAR_POOL[0];
+      const reading = N5_READINGS.find(r => r.ch === chapter.id) || N5_READINGS[0];
+
+      const nodes = [];
+      for (let i = 1; i <= chapter.nodeCount; i++) {
+        const idxA = (i - 1) % fallbackVocab.length;
+        const idxB = i % fallbackVocab.length;
+        const newItems = idxA === idxB ? [fallbackVocab[idxA]] : [fallbackVocab[idxA], fallbackVocab[idxB]];
+
+        // Older review items (SRS) pulled from earlier items in pool
+        const revIdx1 = ((i * 2) + chapter.id) % N5_VOCAB_POOL.length;
+        const revIdx2 = ((i * 3) + 1) % N5_VOCAB_POOL.length;
+        const reviewItems = i === 1
+          ? []
+          : [N5_VOCAB_POOL[revIdx1], N5_VOCAB_POOL[revIdx2]].filter((it, pos, arr) =>
+              !newItems.some(n => n.id === it.id) && arr.findIndex(x => x.id === it.id) === pos
+            );
+
+        nodes.push({
+          nodeNum: i,
+          chapterId: chapter.id,
+          label: `Pos ${i} / ${chapter.nodeCount}`,
+          newItems,
+          reviewItems,
+          grammarItem: grammar,
+          readingItem: reading
+        });
+      }
+      return nodes;
+    }
+
+    // =========================================================================
+    // 2. USER STATE STARTING 100% FROM 0 + SRS STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'nihongoquest_n5_zero_v1';
+
+    function getInitialZeroData() {
+      return {
+        xp: 0,
+        streak: 0,
+        activeChapterId: 1,
+        // Character always starts at Node 1!
+        currentNodeByChapter: {
+          1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1
+        },
+        completedNodes: {},
+        srs: {} // itemId -> { repetitions, intervalDays, ease, dueAt }
+      };
+    }
+
+    let userData = getInitialZeroData();
+
+    function loadUserData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userData = {
+            ...getInitialZeroData(),
+            ...parsed,
+            currentNodeByChapter: {
+              ...getInitialZeroData().currentNodeByChapter,
+              ...(parsed.currentNodeByChapter || {})
+            }
+          };
+        } else {
+          userData = getInitialZeroData();
+        }
+      } catch (err) {
+        userData = getInitialZeroData();
+      }
+    }
+
+    function saveUserData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+      } catch (err) {}
+    }
+
+    function resetAllToZero() {
+      userData = getInitialZeroData();
+      saveUserData();
+      state.selectedNode = null;
+      state.chapterModalOpen = false;
+      state.view = 'home';
+      showToast('Progres direset ke 0 XP & Pos 1!');
+      render();
+    }
+
+    function updateSrsRecord(itemId, isCorrect) {
+      const now = Date.now();
+      const prev = userData.srs[itemId] || { repetitions: 0, intervalDays: 0, ease: 2.5, dueAt: now };
+      if (isCorrect) {
+        const nextReps = prev.repetitions + 1;
+        const nextDays = nextReps === 1 ? 1 : nextReps === 2 ? 3 : Math.round(prev.intervalDays * prev.ease) || 7;
+        userData.srs[itemId] = {
+          repetitions: nextReps,
+          intervalDays: nextDays,
+          ease: Math.min(3.0, +(prev.ease + 0.1).toFixed(2)),
+          dueAt: now + nextDays * 86400000
+        };
+      } else {
+        userData.srs[itemId] = {
+          repetitions: 0,
+          intervalDays: 0,
+          ease: Math.max(1.3, +(prev.ease - 0.2).toFixed(2)),
+          dueAt: now + 600000
+        };
+      }
+      saveUserData();
+    }
+
+    function getSrsBadge(itemId) {
+      const rec = userData.srs[itemId];
+      if (!rec || rec.repetitions === 0) {
+        return { text: 'Baru', cls: 'bg-emerald-950 text-emerald-400 border-emerald-500/30' };
+      }
+      if (rec.repetitions >= 3) {
+        return { text: 'Hafal (SRS)', cls: 'bg-sky-950 text-sky-300 border-sky-500/30' };
+      }
+      return { text: 'Review Lama', cls: 'bg-amber-950 text-amber-300 border-amber-500/30' };
+    }
+
+    // =========================================================================
+    // 3. APP & LESSON FLOW STATE (100% MULTIPLE-CHOICE, NO TYPING)
+    // =========================================================================
+    const state = {
+      view: 'home', // 'home' | 'srs' | 'lesson'
+      chapterModalOpen: false,
+      selectedNode: null,
+
+      // Lesson step: 'intro' | 'quiz' | 'results' | 'reading' | 'reading-quiz' | 'done'
+      lessonStep: 'intro',
+      lessonNode: null,
+
+      // Step 1: Intro cards (new + mixed older SRS review)
+      introCards: [],
+      introIdx: 0,
+      introShowExample: false,
+
+      // Step 2: Multiple-choice quiz
+      quizQuestions: [],
+      quizIdx: 0,
+      quizSelected: null,
+      quizAnswered: false,
+      quizCorrect: 0,
+      quizXpEarned: 0,
+
+      // Step 3: Daily Reading + Reading Quiz
+      showFurigana: true,
+      showTranslation: false,
+      readingQuizIdx: 0,
+      readingQuizSelected: null,
+      readingQuizAnswered: false,
+      readingQuizCorrect: 0,
+      passagePeekOpen: false
+    };
+
+    // =========================================================================
+    // 4. SPEECH SYNTHESIS (ja-JP) & FEEDBACK SOUND
+    // =========================================================================
+    function speakJp(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Browser tidak mendukung suara TTS.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ja-JP';
+      utter.rate = 0.88;
+      const voices = window.speechSynthesis.getVoices();
+      const jp = voices.find(v => v.lang.toLowerCase().includes('ja'));
+      if (jp) utter.voice = jp;
+      window.speechSynthesis.speak(utter);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function playChime(ok) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = ok ? 'sine' : 'triangle';
+        if (ok) {
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+        } else {
+          osc.frequency.setValueAtTime(200, ctx.currentTime);
+          osc.frequency.setValueAtTime(160, ctx.currentTime + 0.1);
+        }
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // 5. LESSON ACTIONS (INTRO -> MULTIPLE CHOICE QUIZ -> DAILY READING -> QUIZ)
+    // =========================================================================
+    function launchLessonForNode(node) {
+      state.selectedNode = null;
+      state.lessonNode = node;
+      state.view = 'lesson';
+      state.lessonStep = 'intro';
+
+      const cards = [
+        ...node.newItems.map(it => ({ ...it, roleTag: 'Materi Baru' })),
+        ...node.reviewItems.map(it => ({ ...it, roleTag: 'Review Lama (SRS)' }))
+      ];
+      state.introCards = cards;
+      state.introIdx = 0;
+      state.introShowExample = false;
+
+      // Build 4-option multiple choice questions from cards + grammar item
+      const vocabQs = cards.map(item => {
+        const dists = item.distractorIds
+          .map(id => N5_VOCAB_POOL.find(x => x.id === id))
+          .filter(Boolean)
+          .map(x => x.meaning);
+
+        while (dists.length < 3) {
+          const rand = N5_VOCAB_POOL[Math.floor(Math.random() * N5_VOCAB_POOL.length)];
+          if (rand.id !== item.id && !dists.includes(rand.meaning)) {
+            dists.push(rand.meaning);
+          }
+        }
+
+        const options = [item.meaning, ...dists.slice(0, 3)].sort(() => Math.random() - 0.5);
+        return {
+          kind: 'vocab',
+          itemId: item.id,
+          tag: item.roleTag,
+          instruction: 'Pilih arti yang tepat',
+          mainJp: item.jp,
+          reading: item.hira,
+          options,
+          correctIdx: options.indexOf(item.meaning),
+          answerText: item.meaning,
+          exampleJp: item.exampleJp,
+          exampleMean: item.exampleMean
+        };
+      });
+
+      const g = node.grammarItem;
+      const grammarQ = {
+        kind: 'grammar',
+        itemId: g.id,
+        tag: 'Tata Bahasa N5',
+        instruction: g.subPrompt,
+        mainJp: g.prompt,
+        reading: g.answerReading,
+        options: g.options,
+        correctIdx: g.correctIndex,
+        answerText: `${g.answerJp} — ${g.meaning}`,
+        exampleJp: g.exampleJp,
+        exampleMean: g.exampleMean
+      };
+
+      state.quizQuestions = [...vocabQs, grammarQ];
+      state.quizIdx = 0;
+      state.quizSelected = null;
+      state.quizAnswered = false;
+      state.quizCorrect = 0;
+      state.quizXpEarned = 0;
+
+      // Reset Step 3 Daily Reading states
+      state.showFurigana = true;
+      state.showTranslation = false;
+      state.readingQuizIdx = 0;
+      state.readingQuizSelected = null;
+      state.readingQuizAnswered = false;
+      state.readingQuizCorrect = 0;
+      state.passagePeekOpen = false;
+
+      render();
+      speakJp(state.introCards[0].hira);
+    }
+
+    function handleNextIntro() {
+      if (state.introIdx < state.introCards.length - 1) {
+        state.introIdx += 1;
+        state.introShowExample = false;
+        render();
+        speakJp(state.introCards[state.introIdx].hira);
+      } else {
+        state.lessonStep = 'quiz';
+        state.quizIdx = 0;
+        state.quizSelected = null;
+        state.quizAnswered = false;
+        render();
+      }
+    }
+
+    function handlePickQuizOption(idx) {
+      if (state.quizAnswered) return;
+      const q = state.quizQuestions[state.quizIdx];
+      state.quizSelected = idx;
+      state.quizAnswered = true;
+
+      const ok = idx === q.correctIdx;
+      if (ok) {
+        state.quizCorrect += 1;
+        state.quizXpEarned += 10;
+        userData.xp += 10;
+      }
+      if (q.kind === 'vocab' && q.itemId) {
+        updateSrsRecord(q.itemId, ok);
+      }
+      saveUserData();
+      playChime(ok);
+      speakJp(q.reading);
+      render();
+    }
+
+    function handleNextQuiz() {
+      if (state.quizIdx < state.quizQuestions.length - 1) {
+        state.quizIdx += 1;
+        state.quizSelected = null;
+        state.quizAnswered = false;
+        render();
+      } else {
+        state.lessonStep = 'results';
+        render();
+      }
+    }
+
+    function goStraightToDailyReading() {
+      state.lessonStep = 'reading';
+      state.showTranslation = false;
+      render();
+    }
+
+    function startReadingComprehensionQuiz() {
+      state.lessonStep = 'reading-quiz';
+      state.readingQuizIdx = 0;
+      state.readingQuizSelected = null;
+      state.readingQuizAnswered = false;
+      state.readingQuizCorrect = 0;
+      render();
+    }
+
+    function handlePickReadingQuiz(idx) {
+      if (state.readingQuizAnswered) return;
+      const rq = state.lessonNode.readingItem.quiz[state.readingQuizIdx];
+      state.readingQuizSelected = idx;
+      state.readingQuizAnswered = true;
+
+      const ok = idx === rq.correctIndex;
+      if (ok) {
+        state.readingQuizCorrect += 1;
+        userData.xp += 15;
+        saveUserData();
+      }
+      playChime(ok);
+      render();
+    }
+
+    function handleNextReadingQuiz() {
+      const quizArr = state.lessonNode.readingItem.quiz;
+      if (state.readingQuizIdx < quizArr.length - 1) {
+        state.readingQuizIdx += 1;
+        state.readingQuizSelected = null;
+        state.readingQuizAnswered = false;
+        render();
+      } else {
+        const ch = ORDERED_CHAPTERS.find(c => c.id === state.lessonNode.chapterId) || ORDERED_CHAPTERS[0];
+        const curPos = userData.currentNodeByChapter[ch.id] || 1;
+        userData.completedNodes[`${ch.id}-${state.lessonNode.nodeNum}`] = true;
+        if (state.lessonNode.nodeNum === curPos && curPos < ch.nodeCount) {
+          userData.currentNodeByChapter[ch.id] = curPos + 1;
+        }
+        if (Object.keys(userData.completedNodes).length === 1) {
+          userData.streak = 1;
+        }
+        saveUserData();
+        state.lessonStep = 'done';
+        render();
+      }
+    }
+
+    // =========================================================================
+    // 6. MAIN RENDER DISPATCHER
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+
+      if (state.view === 'lesson') {
+        app.innerHTML = renderLessonScreen();
+        return;
+      }
+
+      const activeChapter = ORDERED_CHAPTERS.find(c => c.id === userData.activeChapterId) || ORDERED_CHAPTERS[0];
+      const currentNodePos = userData.currentNodeByChapter[activeChapter.id] || 1;
+
+      app.innerHTML = `
+        <!-- Top Header -->
+        <header class="sticky top-0 z-30 bg-[#111714]/95 backdrop-blur-md border-b border-[#1f2923] px-4 py-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-black text-lg sm:text-xl tracking-tight text-emerald-400">nihongo<span class="text-white">N5</span></span>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button onclick="state.chapterModalOpen=true; render();" class="btn-push px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1 shadow">
+                <span>N5</span>
+                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+              </button>
+
+              <div class="px-2.5 py-1 rounded-full bg-[#18211c] border border-[#27342c] text-amber-400 text-xs font-bold flex items-center gap-1">
+                <i class="fa-solid fa-fire"></i>
+                <span>${userData.streak}</span>
+              </div>
+
+              <div class="px-2.5 py-1 rounded-full bg-[#18211c] border border-[#27342c] text-emerald-300 text-xs font-extrabold">
+                ${userData.xp} XP
+              </div>
+
+              <button onclick="resetAllToZero()" title="Reset ke 0" class="btn-push px-2.5 py-1 rounded-full bg-[#1c231f] hover:bg-red-950/70 border border-[#2d3831] hover:border-red-500/50 text-gray-300 hover:text-red-300 text-[11px] font-bold flex items-center gap-1">
+                <i class="fa-solid fa-rotate-left text-[10px]"></i>
+                <span>Reset 0</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Chapter Selector Bar -->
+          <button onclick="state.chapterModalOpen=true; render();" class="btn-push mt-3 w-full rounded-2xl bg-[#15291e] border-2 border-emerald-500/70 px-4 py-2.5 flex items-center justify-between text-left shadow">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-black shrink-0">CH ${activeChapter.num}</span>
+              <span class="text-sm font-bold text-white truncate">${activeChapter.title}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 text-xs font-extrabold text-emerald-300">
+              <span>${currentNodePos}/${activeChapter.nodeCount}</span>
+              <i class="fa-solid fa-bars"></i>
+            </div>
+          </button>
+        </header>
+
+        <!-- Body -->
+        <main class="flex-1 pb-24">
+          ${state.view === 'home' ? renderPathMap(activeChapter, currentNodePos) : renderSrsOverview()}
+        </main>
+
+        <!-- Bottom Tab Bar -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md sm:max-w-xl z-30 bg-[#111714]/95 backdrop-blur-md border-t border-[#1f2923] px-4 py-2 flex items-center justify-around">
+          <button onclick="state.view='home'; render();" class="btn-push flex flex-col items-center py-1 px-6 rounded-xl ${state.view === 'home' ? 'text-emerald-400' : 'text-gray-500 hover:text-gray-300'}">
+            <i class="fa-solid fa-route text-lg mb-0.5"></i>
+            <span class="text-[11px] font-bold">Jalur N5</span>
+          </button>
+          <button onclick="state.view='srs'; render();" class="btn-push flex flex-col items-center py-1 px-6 rounded-xl ${state.view === 'srs' ? 'text-emerald-400' : 'text-gray-500 hover:text-gray-300'}">
+            <i class="fa-solid fa-brain text-lg mb-0.5"></i>
+            <span class="text-[11px] font-bold">Review SRS</span>
+          </button>
+        </nav>
+
+        <!-- Chapter Picker Modal -->
+        ${state.chapterModalOpen ? renderChapterPicker(activeChapter) : ''}
+
+        <!-- Node Summary Modal -->
+        ${state.selectedNode ? renderNodeModal(activeChapter, state.selectedNode) : ''}
+      `;
+    }
+
+    // =========================================================================
+    // 7. HOME MAP (STARTS AT NODE 1, SUPPORTS 15 TO 39 NODES PER CHAPTER)
+    // =========================================================================
+    function renderPathMap(chapter, currentNodePos) {
+      const nodes = buildChapterNodes(chapter);
+      const zigZag = [0, -42, -68, -42, 0, 42, 68, 42];
+
+      return `
+        <div class="px-4 pt-5 pb-10">
+          <div class="rounded-2xl bg-[#161e1a] border border-[#243029] p-3.5 mb-6 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
+                Urutan Kurikulum N5 • Chapter ${chapter.num}
+              </div>
+              <div class="text-xs text-gray-300 mt-0.5">${chapter.desc}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-[#1f2a24] text-xs font-black text-white shrink-0">
+              ${chapter.nodeCount} Pos
+            </span>
+          </div>
+
+          <div class="flex flex-col items-center gap-6">
+            ${nodes.map((node, i) => {
+              const isCurrent = node.nodeNum === currentNodePos;
+              const isDone = !!userData.completedNodes[`${chapter.id}-${node.nodeNum}`];
+              const offsetX = zigZag[i % zigZag.length];
+
+              return `
+                <div class="flex flex-col items-center" style="transform: translateX(${offsetX}px);">
+                  ${isCurrent ? `
+                    <div onclick="openNodeSummary(${node.nodeNum})" class="cursor-pointer animate-avatar mb-1 flex flex-col items-center z-20">
+                      <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-gray-950 text-[10px] font-black shadow mb-1">
+                        MULAI • POS ${node.nodeNum}
+                      </span>
+                      <!-- Cute Explorer Character SVG -->
+                      <svg width="44" height="52" viewBox="0 0 44 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="12" y="2" width="20" height="8" rx="2" fill="#3b2314"/>
+                        <rect x="12" y="8" width="20" height="15" rx="3" fill="#e0a978"/>
+                        <rect x="16" y="13" width="3" height="3" fill="#111827"/>
+                        <rect x="25" y="13" width="3" height="3" fill="#111827"/>
+                        <rect x="19" y="18" width="6" height="2" fill="#ffffff"/>
+                        <rect x="9" y="24" width="26" height="14" rx="3" fill="#10b981"/>
+                        <rect x="13" y="38" width="8" height="10" fill="#1e3a8a"/>
+                        <rect x="23" y="38" width="8" height="10" fill="#1e3a8a"/>
+                        <rect x="12" y="48" width="9" height="3" rx="1" fill="#090d0b"/>
+                        <rect x="23" y="48" width="9" height="3" rx="1" fill="#090d0b"/>
+                      </svg>
+                    </div>
+                  ` : ''}
+
+                  <button
+                    onclick="openNodeSummary(${node.nodeNum})"
+                    class="w-15 h-15 w-14 h-14 rounded-full flex flex-col items-center justify-center font-black text-sm border-4 ${
+                      isCurrent
+                        ? 'bg-emerald-500 border-emerald-200 text-gray-950 stone-active scale-110'
+                        : isDone
+                          ? 'bg-emerald-700 border-emerald-400/60 text-white stone-done'
+                          : 'bg-[#1a221d] border-[#2b3730] text-gray-400 hover:border-emerald-500/50'
+                    }"
+                  >
+                    <span>${node.nodeNum}</span>
+                    ${isDone && !isCurrent ? `<i class="fa-solid fa-check text-[9px] text-emerald-200"></i>` : ''}
+                  </button>
+                  <span class="text-[10px] font-bold mt-1 ${isCurrent ? 'text-emerald-400' : 'text-gray-500'}">Pos ${node.nodeNum}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openNodeSummary(nodeNum) {
+      const chapter = ORDERED_CHAPTERS.find(c => c.id === userData.activeChapterId) || ORDERED_CHAPTERS[0];
+      const nodes = buildChapterNodes(chapter);
+      state.selectedNode = nodes.find(n => n.nodeNum === nodeNum) || nodes[0];
+      render();
+    }
+
+    function renderNodeModal(chapter, node) {
+      return `
+        <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this){state.selectedNode=null; render();}">
+          <div class="w-full max-w-md rounded-3xl bg-[#171f1b] border border-[#2a3730] p-5 space-y-4 shadow-2xl animate-slide-up">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl ${chapter.badge} text-white font-black flex items-center justify-center shadow">
+                  ${node.nodeNum}
+                </div>
+                <div>
+                  <div class="text-[11px] font-bold text-emerald-400 uppercase">Chapter ${chapter.num} • ${node.label}</div>
+                  <h3 class="text-base font-extrabold text-white">${chapter.title}</h3>
+                </div>
+              </div>
+              <button onclick="state.selectedNode=null; render();" class="w-8 h-8 rounded-full bg-[#222c26] text-gray-300 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-500/30">
+                ${node.newItems.length} Materi Baru
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-950 text-amber-300 border border-amber-500/30">
+                ${node.reviewItems.length} Review Lama (SRS)
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-950 text-sky-300 border border-sky-500/30">
+                Kuis Pilihan Ganda
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-purple-950 text-purple-300 border border-purple-500/30">
+                + Daily Reading
+              </span>
+            </div>
+
+            <div class="rounded-2xl bg-[#111714] border border-[#232e27] p-3 space-y-1.5">
+              <div class="text-[11px] font-bold text-gray-400">Kata & Verb di pos ini:</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${[...node.newItems, ...node.reviewItems].map(it => `
+                  <span class="px-2.5 py-1 rounded-lg bg-[#19221d] text-xs font-jp font-bold text-gray-200">
+                    ${it.jp} <span class="font-sans font-normal text-gray-400">(${it.meaning})</span>
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <button onclick='launchLessonForNode(state.selectedNode)' class="btn-push w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2">
+              <span>Mulai Sesi (Materi → Kuis → Reading)</span>
+              <i class="fa-solid fa-play text-xs"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChapterPicker(activeChapter) {
+      return `
+        <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center" onclick="if(event.target===this){state.chapterModalOpen=false; render();}">
+          <div class="w-full max-w-md sm:max-w-xl max-h-[85vh] flex flex-col rounded-t-3xl bg-[#131916] border-t-2 border-emerald-500 shadow-2xl animate-slide-up">
+            <div class="px-5 py-4 border-b border-[#222c26] flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-extrabold text-white">Pilih Chapter JLPT N5</h3>
+                <p class="text-[11px] text-gray-400">Diurutkan dari dasar ke pola lanjutan</p>
+              </div>
+              <button onclick="state.chapterModalOpen=false; render();" class="w-8 h-8 rounded-full bg-[#222c26] text-gray-300 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div class="p-4 space-y-2.5 overflow-y-auto">
+              ${ORDERED_CHAPTERS.map(ch => {
+                const selected = ch.id === activeChapter.id;
+                const pos = userData.currentNodeByChapter[ch.id] || 1;
+                return `
+                  <button onclick="userData.activeChapterId=${ch.id}; saveUserData(); state.chapterModalOpen=false; render();" class="btn-push w-full rounded-2xl p-3.5 border text-left flex items-center justify-between gap-3 ${
+                    selected ? 'bg-[#172b20] border-emerald-500' : 'bg-[#18201c] border-[#26312a] hover:border-gray-600'
+                  }">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-10 h-10 rounded-xl ${ch.badge} text-white font-black flex items-center justify-center shrink-0">
+                        ${ch.num}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="font-bold text-sm text-white truncate">${ch.title}</div>
+                        <div class="text-[11px] text-gray-400 truncate">${ch.desc}</div>
+                      </div>
+                    </div>
+                    <span class="text-xs font-extrabold ${selected ? 'text-emerald-400' : 'text-gray-500'} shrink-0">
+                      ${pos}/${ch.nodeCount}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. 3-STEP LESSON SCREEN (INTRO -> MULTIPLE CHOICE QUIZ -> DAILY READING)
+    // =========================================================================
+    function renderLessonScreen() {
+      const node = state.lessonNode;
+      if (!node) return '';
+
+      // --- STEP 1: INTRO NEW WORDS/VERBS + MIXED OLDER REVIEW (SRS) ---
+      if (state.lessonStep === 'intro') {
+        const card = state.introCards[state.introIdx];
+        const pct = Math.round(((state.introIdx + 1) / state.introCards.length) * 100);
+        const srsBadge = getSrsBadge(card.id);
+
+        return `
+          <div class="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-[#101613] animate-fade-in">
+            <div class="flex items-center gap-3">
+              <button onclick="state.view='home'; render();" class="w-9 h-9 rounded-full bg-[#18211c] border border-[#27342c] text-gray-300 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+              <div class="flex-1 h-2.5 rounded-full bg-[#1c2620] overflow-hidden">
+                <div class="h-full bg-emerald-500 transition-all" style="width:${pct}%"></div>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-300">${userData.xp} XP</span>
+            </div>
+
+            <div class="my-auto py-4">
+              <div class="rounded-3xl bg-[#171f1b] border border-[#27342c] p-6 sm:p-7 text-center shadow-2xl space-y-4">
+                <div class="flex items-center justify-center gap-2 flex-wrap">
+                  <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
+                    card.roleTag.includes('Baru')
+                      ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30'
+                      : 'bg-amber-950 text-amber-300 border border-amber-500/30'
+                  }">
+                    ${card.roleTag}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full border text-[11px] font-bold ${srsBadge.cls}">
+                    ${srsBadge.text}
+                  </span>
+                </div>
+
+                <div class="py-2">
+                  <div class="font-jp text-4xl sm:text-5xl font-black text-white">${card.jp}</div>
+                  ${card.jp !== card.hira ? `<div class="font-jp text-lg font-bold text-emerald-400 mt-1.5">${card.hira}</div>` : ''}
+                </div>
+
+                <button onclick="speakJp('${card.hira}')" class="btn-push inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#123322] hover:bg-[#17422c] border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+                  <i class="fa-solid fa-volume-high"></i>
+                  <span>Putar Suara (ja-JP)</span>
+                </button>
+
+                <div class="h-px bg-[#253029]"></div>
+
+                <div class="text-xl sm:text-2xl font-extrabold text-white capitalize">${card.meaning}</div>
+
+                <div>
+                  <button onclick="state.introShowExample=!state.introShowExample; render();" class="btn-push inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1f2923] border border-[#2d3b32] text-xs font-semibold text-gray-300">
+                    <span>Contoh Kalimat</span>
+                    <i class="fa-solid fa-chevron-${state.introShowExample ? 'up' : 'down'} text-[10px]"></i>
+                  </button>
+
+                  ${state.introShowExample ? `
+                    <div class="mt-3 rounded-2xl bg-[#101613] border border-[#232e27] p-3.5 text-left animate-fade-in">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-jp text-sm font-bold text-white">${card.exampleJp}</span>
+                        <button onclick="speakJp('${card.exampleJp}')" class="w-7 h-7 rounded-full bg-[#18211c] text-emerald-400 flex items-center justify-center text-xs shrink-0">
+                          <i class="fa-solid fa-volume-low"></i>
+                        </button>
+                      </div>
+                      <p class="text-xs text-gray-400 mt-1">${card.exampleMean}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+
+            <button onclick="handleNextIntro()" class="btn-push w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base shadow-lg">
+              ${state.introIdx < state.introCards.length - 1 ? 'Kata Berikutnya' : 'Lanjut Kuis Pilihan Ganda →'}
+            </button>
+          </div>
+        `;
+      }
+
+      // --- STEP 2: 100% MULTIPLE-CHOICE QUIZ + AUTOMATIC SRS UPDATE ---
+      if (state.lessonStep === 'quiz') {
+        const q = state.quizQuestions[state.quizIdx];
+        const ok = state.quizAnswered && state.quizSelected === q.correctIdx;
+
+        return `
+          <div class="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-[#101613] relative animate-fade-in">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <button onclick="state.view='home'; render();" class="w-9 h-9 rounded-full bg-[#18211c] border border-[#27342c] text-gray-300 flex items-center justify-center">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="flex items-center gap-1.5 flex-1 justify-center">
+                  ${state.quizQuestions.map((_, i) => `
+                    <div class="h-2.5 rounded-full ${
+                      i < state.quizIdx ? 'w-4 bg-emerald-500' : i === state.quizIdx ? 'w-6 border-2 border-emerald-400 bg-emerald-950' : 'w-2.5 bg-[#232e27]'
+                    }"></div>
+                  `).join('')}
+                </div>
+                <span class="text-xs font-extrabold text-emerald-300">${userData.xp} XP</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-emerald-950 text-emerald-400 text-xs font-bold">${q.tag}</span>
+                <span class="text-[11px] font-bold uppercase text-gray-500">PILIHAN GANDA</span>
+              </div>
+            </div>
+
+            <div class="my-4 rounded-3xl bg-[#171f1b] border border-[#27342c] p-6 text-center shadow-xl">
+              <span class="inline-block px-3 py-1 rounded-full bg-[#112a1d] text-emerald-400 text-xs font-bold mb-3">
+                ${q.instruction}
+              </span>
+              <div class="font-jp ${q.kind === 'grammar' ? 'text-2xl sm:text-3xl leading-relaxed' : 'text-4xl sm:text-5xl'} font-black text-white py-2">
+                ${q.mainJp}
+              </div>
+            </div>
+
+            <div class="space-y-2.5 mb-2">
+              ${q.options.map((opt, idx) => {
+                let cls = 'bg-[#171f1b] border-[#27342c] text-gray-100 hover:border-gray-500';
+                if (state.quizAnswered) {
+                  if (idx === q.correctIdx) cls = 'bg-[#123322] border-emerald-500 text-emerald-300';
+                  else if (idx === state.quizSelected) cls = 'bg-red-950/60 border-red-500 text-red-300';
+                  else cls = 'bg-[#121714] border-[#1e2621] text-gray-500';
+                }
+                return `
+                  <button onclick="handlePickQuizOption(${idx})" ${state.quizAnswered ? 'disabled' : ''} class="btn-push w-full text-left px-5 py-4 rounded-2xl border-2 font-bold text-base ${cls}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${state.quizAnswered ? `
+              <div class="fixed inset-x-0 bottom-0 z-40 flex justify-center">
+                <div class="w-full max-w-md sm:max-w-xl rounded-t-3xl bg-[#161e1a] border-t-2 ${ok ? 'border-emerald-500' : 'border-red-500'} p-5 shadow-2xl animate-slide-up space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-full ${ok ? 'bg-emerald-600' : 'bg-red-600'} text-white flex items-center justify-center text-sm">
+                        <i class="fa-solid ${ok ? 'fa-check' : 'fa-xmark'}"></i>
+                      </div>
+                      <span class="font-extrabold text-base ${ok ? 'text-emerald-400' : 'text-red-400'}">
+                        ${ok ? 'Mantap! Jawaban Benar' : 'Belum Tepat — SRS Diperbarui'}
+                      </span>
+                    </div>
+                    <button onclick="speakJp('${q.reading}')" class="w-9 h-9 rounded-full bg-[#113322] text-emerald-400 flex items-center justify-center">
+                      <i class="fa-solid fa-volume-high text-xs"></i>
+                    </button>
+                  </div>
+
+                  <div class="text-xs text-gray-400">
+                    Jawaban: <strong class="text-white text-sm block mt-0.5">${q.answerText}</strong>
+                  </div>
+
+                  <div class="rounded-xl bg-[#101613] border border-[#232e27] p-2.5 text-xs">
+                    <div class="font-jp font-bold text-gray-200">${q.exampleJp}</div>
+                    <div class="text-gray-400 mt-0.5">${q.exampleMean}</div>
+                  </div>
+
+                  <button onclick="handleNextQuiz()" class="btn-push w-full py-3.5 rounded-2xl ${ok ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-red-600 hover:bg-red-500'} text-white font-extrabold text-sm">
+                    ${state.quizIdx < state.quizQuestions.length - 1 ? 'Lanjut' : 'Lihat Hasil Kuis'}
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // --- STEP 2.5: RESULTS SCREEN -> DIRECT TRANSITION TO DAILY READING ---
+      if (state.lessonStep === 'results') {
+        const total = state.quizQuestions.length;
+        const pct = Math.round((state.quizCorrect / total) * 100);
+
+        return `
+          <div class="min-h-screen flex flex-col justify-between p-5 bg-[#101613] animate-fade-in">
+            <div class="text-center pt-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-gray-400">Hasil Kuis Pilihan Ganda</span>
+            </div>
+
+            <div class="space-y-4 my-auto">
+              <div class="rounded-3xl bg-[#171f1b] border border-[#27342c] p-6 text-center shadow-xl">
+                <div class="w-28 h-28 rounded-full border-8 border-emerald-500 flex items-center justify-center mx-auto mb-3">
+                  <span class="text-3xl font-black text-white">${pct}%</span>
+                </div>
+                <h2 class="text-2xl font-extrabold text-white">${pct >= 70 ? 'Bagus Sekali!' : 'Terus Latihan!'}</h2>
+                <p class="text-xs text-gray-400 mt-1">${state.quizCorrect} benar dari ${total} soal • Jadwal SRS tersimpan</p>
+              </div>
+
+              <div class="rounded-2xl bg-[#122a1e] border border-emerald-500/30 px-4 py-3.5 flex items-center justify-between">
+                <span class="text-sm font-bold text-emerald-200 flex items-center gap-2">
+                  <i class="fa-solid fa-bolt text-emerald-400"></i>
+                  <span>XP Didapat Sesi Ini</span>
+                </span>
+                <span class="text-base font-black text-emerald-400">+${state.quizXpEarned} XP</span>
+              </div>
+            </div>
+
+            <button onclick="goStraightToDailyReading()" class="btn-push w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2">
+              <span>Lanjut ke Daily Reading N5</span>
+              <i class="fa-solid fa-book-open"></i>
+            </button>
+          </div>
+        `;
+      }
+
+      // --- STEP 3: DAILY READING (FURIGANA あ TOGGLE, AUDIO, TRANSLATION & QUIZ) ---
+      if (state.lessonStep === 'reading') {
+        const r = node.readingItem;
+
+        return `
+          <div class="min-h-screen flex flex-col justify-between bg-[#101613] animate-fade-in">
+            <div class="bg-emerald-600 px-4 pt-4 pb-6 rounded-b-3xl text-white shadow-lg">
+              <div class="flex items-center justify-between">
+                <button onclick="state.view='home'; render();" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center">
+                  <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <span class="font-extrabold text-base">Daily Reading</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="speakJp('${r.speechText}')" class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center" title="Dengar Bacaan">
+                    <i class="fa-solid fa-volume-high text-sm"></i>
+                  </button>
+                  <button onclick="state.showFurigana=!state.showFurigana; render();" class="w-9 h-9 rounded-full ${state.showFurigana ? 'bg-white text-emerald-700' : 'bg-white/20 text-white'} font-jp font-black text-sm flex items-center justify-center shadow" title="Toggle Furigana">
+                    あ
+                  </button>
+                </div>
+              </div>
+              <div class="text-center text-xs font-extrabold tracking-wider uppercase text-emerald-100 mt-3">
+                CHAPTER ${node.chapterId} • ${node.label}
+              </div>
+            </div>
+
+            <div class="p-4 space-y-3.5 flex-1">
+              <div class="rounded-2xl bg-[#171f1b] border border-[#27342c] p-4">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-400 text-[11px] font-bold">${r.level}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-sky-950 text-sky-300 text-[11px] font-bold">${r.topic}</span>
+                </div>
+                <div class="text-xs text-gray-400">${r.titleEn}</div>
+                <h2 class="font-jp text-2xl font-black text-white mt-0.5">${r.titleJp}</h2>
+              </div>
+
+              <div class="rounded-2xl bg-[#171f1b] border border-[#27342c] p-5 space-y-4">
+                <div class="font-jp text-lg sm:text-xl text-gray-100 leading-loose ${state.showFurigana ? '' : 'hide-furigana'}">
+                  ${r.htmlContent}
+                </div>
+                <div class="h-px bg-[#253029]"></div>
+                <p class="text-xs text-gray-400 leading-relaxed">${r.grammarNote}</p>
+              </div>
+
+              <div>
+                <button onclick="state.showTranslation=!state.showTranslation; render();" class="btn-push w-full rounded-2xl bg-[#171f1b] border border-[#27342c] p-3.5 flex items-center justify-between text-left">
+                  <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm">
+                      <i class="fa-solid fa-language"></i>
+                    </div>
+                    <span class="text-sm font-bold text-white">${state.showTranslation ? 'Sembunyikan Terjemahan' : 'Tampilkan Terjemahan'}</span>
+                  </div>
+                  <i class="fa-solid fa-chevron-${state.showTranslation ? 'up' : 'down'} text-xs text-gray-400"></i>
+                </button>
+
+                ${state.showTranslation ? `
+                  <div class="mt-2 rounded-2xl bg-[#171f1b] border border-[#27342c] p-4 text-xs sm:text-sm text-gray-300 leading-relaxed animate-fade-in">
+                    ${r.translation}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="p-4">
+              <button onclick="startReadingComprehensionQuiz()" class="btn-push w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base shadow-lg">
+                Mulai Kuis Reading (${r.quiz.length} Soal)
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- STEP 3.5: READING QUIZ (MULTIPLE CHOICE + PEEK PASSAGE MODAL) ---
+      if (state.lessonStep === 'reading-quiz') {
+        const r = node.readingItem;
+        const rq = r.quiz[state.readingQuizIdx];
+        const pct = Math.round(((state.readingQuizIdx + 1) / r.quiz.length) * 100);
+
+        return `
+          <div class="min-h-screen flex flex-col justify-between p-4 sm:p-6 bg-[#101613] animate-fade-in">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <button onclick="state.lessonStep='reading'; render();" class="w-9 h-9 rounded-full bg-[#18211c] text-gray-300 flex items-center justify-center">
+                  <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <span class="font-bold text-sm text-white">Kuis Pemahaman Bacaan</span>
+                <span class="text-xs font-extrabold text-emerald-300">${userData.xp} XP</span>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] font-bold text-gray-400 mb-1.5">
+                <span>READING QUIZ</span>
+                <span>${state.readingQuizIdx + 1} / ${r.quiz.length}</span>
+              </div>
+              <div class="h-2 rounded-full bg-[#1c2620] overflow-hidden">
+                <div class="h-full bg-emerald-500 transition-all" style="width:${pct}%"></div>
+              </div>
+            </div>
+
+            <div class="my-4 rounded-3xl bg-[#171f1b] border border-[#27342c] p-6 text-center shadow-xl">
+              <div class="font-jp text-xl sm:text-2xl font-bold text-white leading-relaxed">${rq.questionJp}</div>
+              <div class="text-xs text-sky-400 mt-2.5 font-medium">${rq.questionSub}</div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${rq.options.map((opt, idx) => {
+                let cls = 'bg-[#171f1b] border-[#27342c] text-gray-100 hover:border-gray-500';
+                if (state.readingQuizAnswered) {
+                  if (idx === rq.correctIndex) cls = 'bg-[#123322] border-emerald-500 text-emerald-300';
+                  else if (idx === state.readingQuizSelected) cls = 'bg-red-950/60 border-red-500 text-red-300';
+                  else cls = 'bg-[#121714] border-[#1e2621] text-gray-500';
+                }
+                return `
+                  <button onclick="handlePickReadingQuiz(${idx})" ${state.readingQuizAnswered ? 'disabled' : ''} class="btn-push w-full text-left px-5 py-4 rounded-2xl border-2 font-jp font-bold text-sm sm:text-base ${cls}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="pt-4">
+              ${state.readingQuizAnswered ? `
+                <button onclick="handleNextReadingQuiz()" class="btn-push w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg">
+                  ${state.readingQuizIdx < r.quiz.length - 1 ? 'Soal Berikutnya →' : 'Selesaikan Sesi ✓'}
+                </button>
+              ` : `
+                <button onclick="state.passagePeekOpen=true; render();" class="btn-push w-full py-3.5 rounded-2xl bg-[#171f1b] border border-[#27342c] text-white font-bold text-sm flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-book-open text-emerald-400"></i>
+                  <span>Lihat Teks Bacaan</span>
+                </button>
+              `}
+            </div>
+
+            ${state.passagePeekOpen ? `
+              <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this){state.passagePeekOpen=false; render();}">
+                <div class="w-full max-w-md rounded-3xl bg-[#171f1b] border border-[#2a3730] p-5 space-y-4 animate-fade-in">
+                  <div class="flex items-center justify-between">
+                    <span class="font-jp font-extrabold text-emerald-400">${r.titleJp}</span>
+                    <button onclick="state.passagePeekOpen=false; render();" class="w-8 h-8 rounded-full bg-[#222c26] text-gray-300 flex items-center justify-center">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  </div>
+                  <div class="font-jp text-lg text-gray-100 leading-loose">${r.htmlContent}</div>
+                  <button onclick="speakJp('${r.speechText}')" class="btn-push w-full py-2.5 rounded-xl bg-[#123322] text-emerald-300 text-xs font-bold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span>Putar Suara Bacaan</span>
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // --- COMPLETION SCREEN ---
+      if (state.lessonStep === 'done') {
+        return `
+          <div class="min-h-screen flex flex-col justify-between p-6 bg-[#101613] text-center animate-fade-in">
+            <div class="pt-4 text-xs font-extrabold text-emerald-400 uppercase tracking-wider">
+              CHAPTER ${node.chapterId} • ${node.label} TUNTAS
+            </div>
+
+            <div class="my-auto space-y-4">
+              <div class="w-24 h-24 rounded-full bg-emerald-600/20 border-2 border-emerald-500 text-emerald-400 flex items-center justify-center text-4xl mx-auto">
+                <i class="fa-solid fa-check-double"></i>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-black text-white">Keren! Sesi Selesai</h2>
+              <p class="text-sm text-gray-400 max-w-xs mx-auto">
+                Materi baru, review SRS, kuis pilihan ganda, dan Daily Reading sudah kamu selesaikan.
+              </p>
+
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <div class="rounded-2xl bg-[#171f1b] border border-[#27342c] p-3.5">
+                  <div class="text-xs text-gray-400">Kuis Kosakata</div>
+                  <div class="text-xl font-black text-emerald-400 mt-0.5">${state.quizCorrect}/${state.quizQuestions.length}</div>
+                </div>
+                <div class="rounded-2xl bg-[#171f1b] border border-[#27342c] p-3.5">
+                  <div class="text-xs text-gray-400">Kuis Reading</div>
+                  <div class="text-xl font-black text-sky-400 mt-0.5">${state.readingQuizCorrect}/${node.readingItem.quiz.length}</div>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="state.view='home'; render();" class="btn-push w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base shadow-lg">
+              Kembali ke Jalur N5
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 9. SRS OVERVIEW TAB
+    // =========================================================================
+    function renderSrsOverview() {
+      const trackedIds = Object.keys(userData.srs);
+      return `
+        <div class="p-4 space-y-4 animate-fade-in">
+          <div class="rounded-3xl bg-[#171f1b] border border-[#27342c] p-5 space-y-2">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 text-[11px] font-bold">SPACED REPETITION SYSTEM</span>
+            <h2 class="text-lg font-extrabold text-white">Pantauan Hafalan SRS</h2>
+            <p class="text-xs text-gray-400 leading-relaxed">
+              Kata yang kamu latih di kuis pilihan ganda otomatis tercatat di sini dan digabung sebagai <strong>Review Lama (SRS)</strong> di pos-pos berikutnya.
+            </p>
+            <div class="pt-2 text-xs font-bold text-emerald-300">
+              Total kata terekam: ${trackedIds.length} / ${N5_VOCAB_POOL.length}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            ${N5_VOCAB_POOL.map(item => {
+              const badge = getSrsBadge(item.id);
+              return `
+                <div class="rounded-2xl bg-[#171f1b] border border-[#253029] px-4 py-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-jp text-base font-bold text-white">
+                      ${item.jp} <span class="text-xs font-normal text-gray-400">(${item.hira})</span>
+                    </div>
+                    <div class="text-xs text-gray-400 capitalize">Ch.${item.ch} • ${item.meaning}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${badge.cls}">${badge.text}</span>
+                    <button onclick="speakJp('${item.hira}')" class="w-8 h-8 rounded-full bg-[#212b25] text-emerald-400 flex items-center justify-center text-xs">
+                      <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      loadUserData();
+      render();
+    });
+  </script>
+</body>
+</html>
